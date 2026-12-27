@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "extract_invoice_v1 payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["raw_text"],
+  "properties": {
+    "raw_text": { "type": "string", "minLength": 1 },
+    "source": { "type": "string" },
+    "received_at": { "type": "string", "format": "date-time" }
+  }
+}

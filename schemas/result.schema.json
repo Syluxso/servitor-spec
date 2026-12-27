@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_calls"],
+      "properties": {
+        "tool_calls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "toolcall.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rejected", "reason"],
+      "properties": {
+        "rejected": { "const": true },
+        "reason": { "type": "string", "minLength": 1 },
+        "details": { "type": "object" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "envelope": "servitor.v1",
+  "intent": "extract_invoice_v1",
+  "payload": {
+    "source": "email_attachment"
+  }
+}

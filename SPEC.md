@@ -108,6 +108,7 @@ A rejection:
 
 **Rules**
 - A Result MUST contain either `tool_calls` or `rejected: true`, but not both.
+- `tool_calls` MUST contain at least one tool call.
 - Every tool call MUST validate against its tool schema.
 - Implementations SHOULD additionally verify that argument values are grounded in the original envelope (no invented identifiers).
 - Free-form text from the model MUST cause a rejection.
@@ -134,5 +135,13 @@ No other steps are required by the protocol.
 
 ## 9. Schemas
 
-Normative JSON Schemas for Envelope, ToolCall, and Result accompany this document.
-Specific envelope and tool schemas are not part of this specification; they are published separately and must conform to the rules above.
+Normative JSON Schemas:
+
+- `schemas/envelope.schema.json`
+- `schemas/toolcall.schema.json`
+- `schemas/result.schema.json`
+- `schemas/tool.schema.json`
+
+`go test .` checks those schemas. The filled example is `examples/extract_invoice_v1.envelope.json` and `examples/extract_invoice_v1.result.json`. Rejected cases are listed in `examples/cases.json`.
+
+Specific envelope and tool schemas are not part of this specification. The invoice files are one example. They must conform to the rules above.

@@ -1,0 +1,12 @@
+{
+  "envelope": "servitor.v1",
+  "intent": "extract_invoice_v1",
+  "payload": {
+    "raw_text": "Invoice #INV-2026-0847 from Acme Corp. Amount due: $1,247.50. Due date: 2026-01-15. PO: PO-4419.",
+    "source": "email_attachment",
+    "received_at": "2026-12-26T15:30:00Z"
+  },
+  "constraints": {
+    "currency": "USD"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "envelope": "servitor.v1",
+  "intent": "extract_invoice_v1",
+  "session_id": "abc",
+  "payload": {
+    "raw_text": "Invoice #INV-2026-0847 from Acme Corp."
+  }
+}

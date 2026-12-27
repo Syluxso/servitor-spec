@@ -1,0 +1,27 @@
+{
+  "name": "record_invoice",
+  "description": "Record one invoice taken from the envelope payload.",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["vendor", "invoice_number", "amount", "due_date"],
+    "properties": {
+      "vendor": { "type": "string", "minLength": 1 },
+      "invoice_number": { "type": "string", "minLength": 1 },
+      "amount": { "type": "number" },
+      "due_date": { "type": "string", "minLength": 1 },
+      "po_number": { "type": ["string", "null"] },
+      "source": { "type": "string" }
+    }
+  },
+  "examples": [
+    {
+      "vendor": "Beta LLC",
+      "invoice_number": "INV-100",
+      "amount": 99.0,
+      "due_date": "2026-02-01",
+      "po_number": null
+    }
+  ]
+}

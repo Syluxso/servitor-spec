@@ -1,0 +1,4 @@
+{
+  "envelope": "servitor.v1",
+  "intent": "extract_invoice_v1"
+}

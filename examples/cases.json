@@ -1,0 +1,53 @@
+{
+  "accept": [
+    {
+      "name": "extract_invoice_v1",
+      "envelope": "examples/extract_invoice_v1.envelope.json",
+      "payload_schema": "examples/extract_invoice_v1.payload.schema.json",
+      "tool": "examples/record_invoice.tool.json",
+      "result": "examples/extract_invoice_v1.result.json"
+    }
+  ],
+  "reject_envelope": [
+    {
+      "name": "session_id",
+      "envelope": "examples/reject/session_id.envelope.json"
+    },
+    {
+      "name": "missing_payload",
+      "envelope": "examples/reject/missing_payload.envelope.json"
+    },
+    {
+      "name": "bad_version",
+      "envelope": "examples/reject/bad_version.envelope.json"
+    }
+  ],
+  "reject_payload": [
+    {
+      "name": "missing_raw_text",
+      "envelope": "examples/reject/missing_raw_text.envelope.json",
+      "payload_schema": "examples/extract_invoice_v1.payload.schema.json"
+    }
+  ],
+  "reject_result": [
+    {
+      "name": "both",
+      "result": "examples/reject/both.result.json"
+    },
+    {
+      "name": "extra_text",
+      "result": "examples/reject/extra_text.result.json"
+    },
+    {
+      "name": "prose",
+      "result": "examples/reject/prose.result.json"
+    }
+  ],
+  "reject_arguments": [
+    {
+      "name": "missing_amount",
+      "result": "examples/reject/missing_amount.result.json",
+      "tool": "examples/record_invoice.tool.json"
+    }
+  ]
+}
