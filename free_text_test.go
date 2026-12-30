@@ -14,14 +14,14 @@ import (
 // free text (SPEC section 3).
 const freeTextMark = "x-servitor-free-text"
 
-// freeTextFormats are the format names that JSON Schema draft 2020-12
-// defines. A validator accepts any value for another name, so another
-// name is not a constraint.
+// freeTextFormats are the format names that count as a constraint (SPEC
+// section 3). With format assertion on, the validator checks each of
+// them, and none accepts a sentence with spaces. Other names do not
+// count: some accept a sentence (regex, uri-reference), and the
+// validator does not assert some (idn-email, idn-hostname).
 var freeTextFormats = []string{
 	"date-time", "date", "time", "duration",
-	"email", "idn-email", "hostname", "idn-hostname",
-	"ipv4", "ipv6", "uri", "uri-reference", "iri", "iri-reference",
-	"uuid", "uri-template", "json-pointer", "relative-json-pointer", "regex",
+	"hostname", "ipv4", "ipv6", "uri", "iri", "uuid",
 }
 
 // freeTextRejectFiles are payload schemas in examples/ that the lint
@@ -50,6 +50,19 @@ var freeTextLintCases = []struct{ name, schema, at string }{
 			"name": {"type": ["string", "null"]}}}}}`, "#/properties/vendor/properties/name"},
 	{"mark_on_number", `{"type": "object", "additionalProperties": false, "properties": {
 		"total": {"type": "number", "x-servitor-free-text": true}}}`, "#/properties/total"},
+	{"regex_format", `{"type": "object", "additionalProperties": false, "properties": {
+		"note": {"type": "string", "format": "regex"}}}`, "#/properties/note"},
+	{"map_keys", `{"type": "object", "additionalProperties": false, "properties": {
+		"totals": {"type": "object", "additionalProperties": {"type": "number"}}}}`, "#/properties/totals/propertyNames"},
+	{"map_keys_pattern", `{"type": "object", "additionalProperties": false, "properties": {
+		"totals": {"type": "object", "propertyNames": {"pattern": "^[A-Z]{3}$"},
+			"additionalProperties": {"type": "number"}}}}`, ""},
+	{"ref_outside_defs", `{"type": "object", "additionalProperties": false,
+		"definitions": {"free": {"type": "string"}},
+		"properties": {"note": {"$ref": "#/definitions/free"}}}`, "#/properties/note"},
+	{"ref_into_defs", `{"type": "object", "additionalProperties": false,
+		"$defs": {"code": {"type": "string", "pattern": "^[a-z]+$"}},
+		"properties": {"kind": {"$ref": "#/$defs/code"}}}`, ""},
 }
 
 func TestPayloadFreeText(t *testing.T) {
@@ -140,6 +153,9 @@ func lintFreeText(schema any) []string {
 		if _, ok := obj["const"]; ok {
 			return
 		}
+		if ref, ok := obj["$ref"].(string); ok && ref != "#" && !strings.HasPrefix(ref, "#/$defs/") {
+			add("$ref must be # or start with #/$defs/")
+		}
 		for key, sub := range freeTextMap(obj["$defs"]) {
 			walk(at+"/$defs/"+key, sub)
 		}
@@ -172,6 +188,9 @@ func lintFreeText(schema any) []string {
 				extra = true
 			}
 			walk(at+"/additionalProperties", extra)
+			if extra != false && !freeTextKeysConstrained(obj["propertyNames"]) {
+				problems = append(problems, at+"/propertyNames: keys have no enum, const, pattern or known format")
+			}
 		}
 		if slices.Contains(types, "array") {
 			list, _ := obj["prefixItems"].([]any)
@@ -212,6 +231,21 @@ func freeTextConstrained(obj map[string]any) bool {
 	}
 	format, _ := obj["format"].(string)
 	return slices.Contains(freeTextFormats, format)
+}
+
+// freeTextKeysConstrained reports whether a propertyNames value limits
+// the keys of an object. The keys of an object are strings too.
+func freeTextKeysConstrained(value any) bool {
+	if value == false {
+		return true
+	}
+	obj, ok := value.(map[string]any)
+	if !ok {
+		return false
+	}
+	_, isEnum := obj["enum"]
+	_, isConst := obj["const"]
+	return isEnum || isConst || freeTextConstrained(obj)
 }
 
 func freeTextMap(value any) map[string]any {
