@@ -43,8 +43,24 @@ An Envelope is a JSON object:
 
 **Rules**
 - Unknown fields at the top level MUST be rejected.
-- `payload` MUST NOT contain free-form unconstrained strings unless the specific envelope schema explicitly allows them.
+- `payload` MUST NOT contain free-form unconstrained strings unless the specific envelope schema explicitly allows them (see Free text below).
 - An implementation MUST validate the envelope against the protocol schema and against the schema named by `intent` before any model is invoked.
+
+**Free text**
+
+A string schema in a payload schema is constrained when it has `enum`, `const`, `pattern`, or one of these `format` values: `date-time`, `date`, `time`, `duration`, `hostname`, `ipv4`, `ipv6`, `uri`, `iri`, `uuid`. Other format names do not count. Some of them accept a whole sentence (for example `regex` and `uri-reference`), and a validator may not assert others (for example `idn-email`). A payload schema allows free text in a string schema by adding `"x-servitor-free-text": true` to it:
+
+```json
+"raw_text": { "type": "string", "minLength": 1, "x-servitor-free-text": true }
+```
+
+- The mark MUST be `true`, on a schema whose `type` is `"string"`.
+- Every other place in a payload schema that can accept a string MUST be constrained. The keys of an object are strings too. These places accept any string: the schema `true`; a schema with no `type` (unless it has `enum`, `const`, `$ref`, `allOf`, `anyOf`, or `oneOf`); an object schema whose `additionalProperties` is missing or `true`; the keys of an object schema whose `additionalProperties` is not `false`, unless its `propertyNames` has `enum`, `const`, `pattern`, or a format from the list above; and an array schema whose `items` is missing or `true`.
+- `unevaluatedProperties` does not close an object for this rule. Close an object with `"additionalProperties": false`.
+- A `$ref` in a payload schema MUST be `#` or start with `#/$defs/`.
+- The rule does not judge how strict a constraint is. A loose `pattern` such as `.*` counts, and `hostname`, `uri` and `iri` accept words joined by hyphens.
+- An implementation MUST refuse a payload schema that breaks these rules when it loads that schema, before it checks any envelope.
+- The mark changes no validation result. Validators ignore it.
 
 ## 4. Tool Definition
 
