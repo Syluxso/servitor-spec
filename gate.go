@@ -26,6 +26,7 @@ const gateBase = "servitor:///"
 const (
 	ReasonEnvelope    = "invalid_envelope"  // the input is not JSON or fails the envelope schema
 	ReasonPayload     = "invalid_payload"   // the payload fails the schema registered for intent
+	ReasonContext     = "invalid_context"   // the envelope has a context, and no context schema is given
 	ReasonResult      = "invalid_result"    // the output is not JSON or fails the result schema
 	ReasonUnknownTool = "unknown_tool"      // a tool call names no loaded tool
 	ReasonArguments   = "invalid_arguments" // a tool call's arguments fail its tool schema
@@ -81,6 +82,10 @@ var loadGateSchemas = sync.OnceValues(func() (*gateSchemas, error) {
 // payloadSchema, the schema registered for the envelope's intent. It
 // returns nil when the envelope may enter, else a Rejection. The error is
 // for a payload schema that does not load. It is never about the input.
+//
+// SPEC section 3 says a context must validate against a schema allowed
+// for the envelope. This function takes no context schema, so it rejects
+// every envelope that has a context, with reason invalid_context.
 func CheckEnvelope(input, payloadSchema []byte) (*Rejection, error) {
 	schemas, err := loadGateSchemas()
 	if err != nil {
@@ -101,8 +106,14 @@ func CheckEnvelope(input, payloadSchema []byte) (*Rejection, error) {
 	if err := payload.Validate(obj["payload"]); err != nil {
 		return gateReject(ReasonPayload, err, nil), nil
 	}
+	if _, ok := obj["context"]; ok {
+		return gateReject(ReasonContext, errGateContext, nil), nil
+	}
 	return nil, nil
 }
+
+// errGateContext is the error line of an envelope that has a context.
+var errGateContext = errors.New("context is present, but no context schema is given")
 
 // CheckResult is the back gate (SPEC section 7, step 5). It checks raw
 // model output against the result schema. Then, for each tool call, it

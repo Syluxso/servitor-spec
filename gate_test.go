@@ -74,6 +74,8 @@ func TestGateInline(t *testing.T) {
 	}{
 		{"envelope_not_json", gateCheckEnvelope(t, []byte(`{"envelope": `), schema), ReasonEnvelope},
 		{"envelope_format", gateCheckEnvelope(t, []byte(`{"envelope": "servitor.v1", "intent": "extract_invoice_v1", "payload": {"raw_text": "x", "received_at": "yesterday afternoon"}}`), schema), ReasonPayload},
+		{"envelope_context", gateCheckEnvelope(t, []byte(`{"envelope": "servitor.v1", "intent": "extract_invoice_v1", "payload": {"raw_text": "x"}, "context": {"note": "Pay this one first."}}`), schema), ReasonContext},
+		{"envelope_context_empty", gateCheckEnvelope(t, []byte(`{"envelope": "servitor.v1", "intent": "extract_invoice_v1", "payload": {"raw_text": "x"}, "context": {}}`), schema), ReasonContext},
 		{"result_not_json", gateCheckResult(t, []byte(`tool_calls: none`), tool), ReasonResult},
 		{"result_rejection", gateCheckResult(t, []byte(`{"rejected": true, "reason": "free_text"}`)), ""},
 		{"two_tools", gateCheckResult(t, []byte(`{"tool_calls": [`+invoice+`, {"name": "note_vendor", "arguments": {"vendor": "Acme Corp"}}]}`), tool, note), ""},
