@@ -48,10 +48,21 @@ var intentCases = []intentCase{
 		want:     "has no context_schema",
 	},
 	{
+		name:     "reject_payload/missing_raw_text",
+		envelope: "examples/reject/missing_raw_text.envelope.json",
+		want:     "payload:",
+	},
+	{
 		name:     "reject_result/tool_not_in_intent",
 		envelope: "examples/extract_invoice_v1.envelope.json",
 		result:   "examples/reject/tool_not_in_intent.result.json",
 		want:     "is not listed by intent",
+	},
+	{
+		name:     "reject_arguments/missing_amount",
+		envelope: "examples/extract_invoice_v1.envelope.json",
+		result:   "examples/reject/missing_amount.result.json",
+		want:     "call 0 arguments:",
 	},
 }
 
@@ -183,7 +194,7 @@ func checkIntentResult(def intentDefinition, tools map[string]*jsonschema.Schema
 			return fmt.Errorf("call %d: tool %q is not listed by intent %q", i, name, def.Intent)
 		}
 		if err := tools[name].Validate(call["arguments"]); err != nil {
-			return fmt.Errorf("call %d: %w", i, err)
+			return fmt.Errorf("call %d arguments: %w", i, err)
 		}
 	}
 	return nil
