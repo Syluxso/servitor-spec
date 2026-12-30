@@ -128,7 +128,9 @@ func validateCalls(t *testing.T, tool any, result any) error {
 
 func compile(t *testing.T, name string) *jsonschema.Schema {
 	t.Helper()
-	schema, err := jsonschema.NewCompiler().Compile(name)
+	c := jsonschema.NewCompiler()
+	c.AssertFormat()
+	schema, err := c.Compile(name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,6 +140,7 @@ func compile(t *testing.T, name string) *jsonschema.Schema {
 func compileValue(t *testing.T, value any) *jsonschema.Schema {
 	t.Helper()
 	c := jsonschema.NewCompiler()
+	c.AssertFormat()
 	if err := c.AddResource("arguments.schema.json", value); err != nil {
 		t.Fatal(err)
 	}

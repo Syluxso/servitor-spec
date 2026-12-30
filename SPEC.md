@@ -145,3 +145,5 @@ Normative JSON Schemas:
 `go test .` checks those schemas. The filled example is `examples/extract_invoice_v1.envelope.json` and `examples/extract_invoice_v1.result.json`. Rejected cases are listed in `examples/cases.json`.
 
 Specific envelope and tool schemas are not part of this specification. The invoice files are one example. They must conform to the rules above.
+
+Every schema check in this protocol MUST treat the JSON Schema `format` keyword as an assertion. This holds for the protocol schemas, the schema named by `intent`, context schemas, and tool schemas. A value that does not match its `format` MUST cause a rejection. JSON Schema draft 2020-12 treats `format` as an annotation by default, so a validator must be set to assert it.
