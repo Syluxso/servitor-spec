@@ -1,0 +1,13 @@
+{
+  "name": "delete_invoice",
+  "description": "Delete one recorded invoice by its number.",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["invoice_number"],
+    "properties": {
+      "invoice_number": { "type": "string", "minLength": 1 }
+    }
+  }
+}
