@@ -1,0 +1,5 @@
+{
+  "intent": "extract_invoice_v1",
+  "payload_schema": "../extract_invoice_v1.payload.schema.json",
+  "tools": ["record_invoice"]
+}
